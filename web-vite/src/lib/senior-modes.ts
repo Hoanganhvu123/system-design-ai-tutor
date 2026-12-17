@@ -98,10 +98,10 @@ export const SENIOR_LEARNING_MODES: readonly SeniorLearningModeDef[] = [
     label: "Visual Anatomy Lab",
     shortLabel: "Anatomy Lab",
     description:
-      "Mổ xẻ cơ chế bên trong bằng bản vẽ Isometric 4-tone tương tác và Execution Stepper.",
+      "Mổ xẻ cơ chế bên trong bằng bản vẽ 3D Isometric 4-tone tương tác (`window.DTIso`).",
     recommendedWidget: "widget:anatomy",
     promptPrefix:
-      "[Senior Mode: Visual Anatomy Lab — Giải phẫu cơ chế bên trong bằng 1 sơ đồ ```mermaid an toàn cú pháp và 1 bản vẽ tương tác ```widget:anatomy (4-tone isometric iso(x,y,z) + isoBox + packet flow + dial gauge + scenario presets) hoặc ```widget:stepper.]",
+      '[Senior Mode: Visual Anatomy Lab — KHÔNG gọi bất kỳ read_skill nào; trả lời trực tiếp trong 1 lượt đúng 100% chủ đề người dùng hỏi bằng tiếng Việt. Bắt buộc nhúng 1 sơ đồ ```mermaid an toàn cú pháp và 1 khối 3D ```widget:anatomy gọi engine có sẵn: `const rig = window.DTIso.createRig(svg, {fig:"Fig 01", title:"..."}).plate({x,y,w,d,label}).box({x,y,z,w,d,h,tone,label,sublabel,highlight}).cylinder({x,y,z,r,h,tone,label,sublabel,highlight}).pipe([[x1,y1,z1],[x2,y2,z2]], {tone,animate:true,speed}).gauge({x,y,z,value,max,unit,label,warnAt,errAt}).render()` (`tone`: "neutral"|"accent"|"ok"|"warn"|"err"|"blue"|"dark") kèm 3–4 nút kịch bản tương tác & readout số liệu.]',
     starterPrompts: [
       "Mổ xẻ giải phẫu 3D isometric cơ chế hoạt động của CPU Cache L1/L2/L3 & RAM",
       "Tạo phòng lab trực quan giải phẫu vòng đời 1 request qua Load Balancer, Token Bucket và MVCC",

@@ -107,6 +107,12 @@ describe("Studio Interactive Widgets (7 archetypes) & theme bridge", () => {
     expect(darkDoc).toContain("--dt-bg:#141413");
     expect(sysDoc).toContain("@media (prefers-color-scheme:dark)");
     expect(lightDoc).toContain("window.sendPrompt");
+    expect(lightDoc).toContain("window.DTIso");
+
+    const isoMatch = lightDoc.match(/<script data-dt-iso-engine>([\s\S]*?)<\/script>/);
+    expect(isoMatch).not.toBeNull();
+    // Ensure the injected 3D isometric engine is syntactically valid JS
+    expect(() => new Function(isoMatch![1])).not.toThrow();
   });
 });
 

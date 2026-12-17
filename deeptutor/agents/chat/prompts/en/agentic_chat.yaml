@@ -142,9 +142,11 @@ loop:
        vars `--dt-bg`, `--dt-card`, `--dt-fg`, `--dt-border`, `--dt-accent`,
        `--dt-ok`, `--dt-warn`, `--dt-err` and `window.sendPrompt(...)`) OR a
        declarative ```` ```widget-json ```` block:
-       - `widget:anatomy` — 4-Tone Isometric Engineering Plate (`iso(x,y,z)` +
-         `isoBox(...)`, curved conduits, animated packet dots, live dial needle,
-         scenario presets) for hardware, networking, caching, and internals.
+       - `widget:anatomy` — 4-Tone 3D Isometric Engineering Plate: call the
+         pre-injected `window.DTIso.createRig(svg, {fig, title}).plate(...).box(...).cylinder(...).pipe(...).gauge(...).render()`
+         API directly (NEVER call `read_skill("anatomy")` for inline chat widgets;
+         emit 3–4 clickable scenario preset buttons + live KPI readout strictly on
+         the user's topic).
        - `widget:stepper` — Execution Trace & Algorithm Stepper (`Prev`/`Next`/
          `Play`/`Reset`, active SVG DAG/state node highlight, live state table).
        - `widget:war-room` — Production Incident War-Room Simulator (live p99

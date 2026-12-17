@@ -46,6 +46,14 @@
       <p><em>Matte charcoal workspace with grouped conversation history, workspace/library/folder shelves, and seamless light/dark mode toggle.</em></p>
     </td>
   </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <strong>Live AI-Generated 3D Isometric Anatomy &amp; Split-Pane Artifact Drawer (<code>window.DTIso</code>)</strong>
+      <br/><br/>
+      <img src="public/chat-anatomy-artifact.png" alt="Live AI-Generated 3D Isometric CPU Cache L1/L2/L3 &amp; DDR5 Anatomy Rig opened in Split-Pane Artifact Drawer" width="100%"/>
+      <p><em>Built-in zero-dependency 4-tone 3D isometric SVG engine (<code>window.DTIso</code>) generating interactive CPU/memory/network hardware rigs directly from chat, paired with a Claude-style Preview/Code split-pane Artifact Drawer.</em></p>
+    </td>
+  </tr>
 </table>
 
 ---

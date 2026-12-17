@@ -97,7 +97,9 @@ loop:
     1. 包含一个清晰的 Mermaid 图表（```mermaid）展示核心流程、组件或故障路径（标签使用用户的语言）。
        **Mermaid 语法安全规则（必须遵守）**：凡包含括号 `()`、冒号 `:`、逗号 `,`、斜杠 `/` 或中文标点的节点与连线标签，一律用双引号包裹，例如 `A["缓存层 (Redis: 10k QPS)"] -->|"未命中 10%"| B["PostgreSQL 主库"]`；严禁在标签内使用 Markdown `**粗体**` 或嵌套双引号。
     2. 按最契合的教学目标内嵌 1 个 Studio 级交互组件：可使用 ```` ```widget:<archetype> ```` 独立 HTML+CSS+原生 JS（自动注入亮/暗主题变量 `--dt-bg`、`--dt-card`、`--dt-fg`、`--dt-border`、`--dt-accent`、`--dt-ok`、`--dt-warn`、`--dt-err` 与 `window.sendPrompt(...)`）或声明式零报错 ```` ```widget-json ````：
-       - `widget:anatomy` — 4 阶等轴测工程图台（纯 JS `iso(x,y,z)` 与 `isoBox(...)` 立体模块、弯曲总线粒子流、实时指针表盘与场景预设）。
+       - `widget:anatomy` — 4 阶 3D 等轴测工程图台：直接调用预置全局 API
+         `window.DTIso.createRig(svg, {fig, title}).plate(...).box(...).cylinder(...).pipe(...).gauge(...).render()`
+         绘制（聊天内嵌组件**绝不调用** `read_skill("anatomy")`；严格围绕用户提问生成 3–4 个交互预设按钮与实时指标读数）。
        - `widget:stepper` — 执行轨迹与算法单步器（`上一步`/`下一步`/`自动播放`/`重置`、高亮动态 SVG DAG 与状态检查器）。
        - `widget:war-room` — 生产事故 SEV-1 作战室模拟器（实时 `p99` 曲线、`5xx %`、饱和度、一键止损按钮与事件日志）。
        - `widget:calculator` — 架构权衡与容量计算器（DAU/QPS/缓存命中率滑块 + 动态 SVG 负载拓扑 + 瓶颈判定）。
