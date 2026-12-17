@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { PanelRightOpen } from "lucide-react";
 import dynamic from "next/dynamic";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -171,15 +172,57 @@ function InlineVisualFence({
     );
   }
 
+  const handleOpenArtifact = () => {
+    if (!settled || typeof window === "undefined") return;
+    const isHtml = kind === "html";
+    const baseName = isHtml
+      ? (archetype?.id ?? "interactive-widget")
+      : "architecture-diagram";
+    const ext = isHtml ? "html" : "svg";
+    window.dispatchEvent(
+      new CustomEvent("dt:open-artifact", {
+        detail: {
+          id: `artifact-${baseName}-${settled.length}`,
+          filename: `${baseName}.${ext}`,
+          subtitle: isHtml
+            ? `${archetype?.badge ?? "Interactive Widget"} · Live Sandbox`
+            : "SVG Diagram · Live Vector",
+          mimeType: isHtml ? "text/html" : "image/svg+xml",
+          htmlContent: settled,
+          size: settled.length,
+        },
+      }),
+    );
+  };
+
   if (kind === "html" && archetype) {
     return (
-      <StudioWidgetFrame archetype={archetype}>
+      <StudioWidgetFrame archetype={archetype} onOpenArtifact={handleOpenArtifact}>
         <LazyVisualizationViewer result={result} />
       </StudioWidgetFrame>
     );
   }
 
-  return <LazyVisualizationViewer result={result} />;
+  return (
+    <div className="my-4 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--muted)]/40 px-3.5 py-2">
+        <span className="text-xs font-medium text-[var(--foreground)]">
+          Sơ đồ minh họa (SVG)
+        </span>
+        <button
+          type="button"
+          onClick={handleOpenArtifact}
+          className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-[11px] font-medium text-[var(--foreground)] transition hover:bg-[var(--accent)]"
+        >
+          <PanelRightOpen size={12} />
+          <span>Mở Artifact</span>
+        </button>
+      </div>
+      <div className="p-2">
+        <LazyVisualizationViewer result={result} />
+      </div>
+    </div>
+  );
 }
 
 type PluginBundle = {
@@ -605,7 +648,11 @@ export default function RichMarkdownRenderer({
         (lang === "widget" ||
           lang.startsWith("widget:") ||
           lang === "html-widget" ||
-          lang === "interactive")
+          lang === "interactive" ||
+          (lang === "html" &&
+            /(<!doctype\s+html|<html[\s>]|<script[\s>]|<style[\s>]|<svg[\s>])/i.test(
+              raw,
+            )))
       ) {
         return (
           <div className={`learning-text-excluded ${gap}`} {...lineProps}>

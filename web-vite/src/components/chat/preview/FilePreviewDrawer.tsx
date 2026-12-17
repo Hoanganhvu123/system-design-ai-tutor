@@ -25,6 +25,7 @@ const PdfPreview = dynamic(() => import("./previewers/PdfPreview"));
 const ImagePreview = dynamic(() => import("./previewers/ImagePreview"));
 const VideoPreview = dynamic(() => import("./previewers/VideoPreview"));
 const SvgPreview = dynamic(() => import("./previewers/SvgPreview"));
+const HtmlArtifactPreview = dynamic(() => import("./previewers/HtmlArtifactPreview"));
 const MarkdownPreview = dynamic(() => import("./previewers/MarkdownPreview"));
 const TextPreview = dynamic(() => import("./previewers/TextPreview"));
 const DocxPreview = dynamic(() => import("./previewers/DocxPreview"));
@@ -242,7 +243,11 @@ export default function FilePreviewDrawer({
                 {filename}
               </div>
               <div className="truncate text-[10px] uppercase tracking-wide text-[var(--muted-foreground)]">
-                {sizeLabel ? `${spec.label} · ${sizeLabel}` : spec.label}
+                {renderedSource.subtitle
+                  ? renderedSource.subtitle
+                  : sizeLabel
+                    ? `${spec.label} · ${sizeLabel}`
+                    : spec.label}
               </div>
             </div>
 
@@ -374,6 +379,10 @@ const PreviewBody = memo(function PreviewBody({
       return <OfficePdfPreview url={previewUrl} filename={filename} fallback={fallback} />;
     }
     return fallback;
+  }
+
+  if (kind === "html") {
+    return <HtmlArtifactPreview source={source} previewUrl={previewUrl} />;
   }
 
   // Everything else needs a fetchable URL. Without one we fall back.

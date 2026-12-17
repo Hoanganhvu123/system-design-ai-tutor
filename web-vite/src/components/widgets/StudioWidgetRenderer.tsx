@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   GitCompare,
   Layers,
+  PanelRightOpen,
   Play,
   RotateCcw,
   Send,
@@ -131,10 +132,12 @@ function ArchetypeIcon({ id }: { id: WidgetArchetypeId }) {
 export function StudioWidgetFrame({
   archetype,
   title,
+  onOpenArtifact,
   children,
 }: {
   archetype: WidgetArchetypeMeta;
   title?: string;
+  onOpenArtifact?: () => void;
   children: React.ReactNode;
 }) {
   return (
@@ -146,9 +149,21 @@ export function StudioWidgetFrame({
           </span>
           <span className="truncate">{title || archetype.label}</span>
         </div>
-        <span className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--muted-foreground)]">
-          {archetype.badge}
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--muted-foreground)]">
+            {archetype.badge}
+          </span>
+          {onOpenArtifact ? (
+            <button
+              type="button"
+              onClick={onOpenArtifact}
+              className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-0.5 text-[11px] font-medium text-[var(--foreground)] transition hover:bg-[var(--accent)]"
+            >
+              <PanelRightOpen size={12} />
+              <span>Mở Artifact</span>
+            </button>
+          ) : null}
+        </div>
       </div>
       <div className="p-2">{children}</div>
     </div>

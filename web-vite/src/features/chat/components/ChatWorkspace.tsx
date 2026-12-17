@@ -1755,6 +1755,19 @@ export default function ChatWorkspace() {
     [attachments],
   );
 
+  // Open Claude-style split-pane Artifact Drawer whenever any inline HTML/SVG
+  // widget in ChatMessageList dispatches `dt:open-artifact`.
+  useEffect(() => {
+    const onOpenArtifact = (event: Event) => {
+      const detail = (event as CustomEvent<FilePreviewSource>).detail;
+      if (!detail || !detail.htmlContent) return;
+      setPreviewDrawerOpened(true);
+      setPreviewSource(detail);
+    };
+    window.addEventListener("dt:open-artifact", onOpenArtifact);
+    return () => window.removeEventListener("dt:open-artifact", onOpenArtifact);
+  }, []);
+
   // Fold all messages once per state.messages change to power the
   // SessionActivityPanel on the right (tools, KBs, space refs, attachments).
   const sessionActivity = useMemo(

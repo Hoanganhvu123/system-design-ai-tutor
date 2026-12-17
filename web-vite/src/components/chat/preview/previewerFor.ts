@@ -15,6 +15,7 @@ export type PreviewKind =
   | "image"
   | "video"
   | "svg"
+  | "html"
   | "markdown"
   | "code"
   | "text"
@@ -44,6 +45,10 @@ export interface FilePreviewSource {
   size?: number;
   /** Stable id; lets the drawer build a stable React key. */
   id?: string;
+  /** Inline HTML/SVG artifact payload rendered directly inside the drawer. */
+  htmlContent?: string;
+  /** Optional subtitle displayed beneath the filename in the drawer header. */
+  subtitle?: string;
 }
 
 // OOXML formats with a browser fallback (docx-preview / exceljs).
@@ -98,6 +103,14 @@ export function previewKindFor(source: FilePreviewSource): PreviewKind {
   const ext = extOf(source.filename || "");
   const mime = source.mimeType || "";
 
+  if (
+    source.htmlContent ||
+    ext === ".html" ||
+    ext === ".htm" ||
+    mime === "text/html"
+  ) {
+    return "html";
+  }
   if (ext === ".pdf" || mime === "application/pdf") return "pdf";
   if (ext === ".svg" || mime === "image/svg+xml") return "svg";
   if (isImage(source, ext)) return "image";
