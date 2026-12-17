@@ -1,0 +1,82 @@
+/* DeepTutor System Design — ChatGPT Graphite-Ink-on-Paper Tokens */
+
+.sd-workspace,
+.sd-workspace[data-theme="light"] {
+  --sd-canvas: #ffffff;
+  --sd-paper: #ffffff;
+  --sd-sheet: #f9f9f9;
+  --sd-surface-2: #f4f4f4;
+  --sd-surface-3: #e6e6e6;
+  --sd-ink-strong: #0d0d0d;
+  --sd-ink-default: #2f2f2f;
+  --sd-ink-muted: #5d5d5d;
+  --sd-border-hairline: rgba(0, 0, 0, 0.1);
+  --sd-border-default: rgba(0, 0, 0, 0.14);
+  --sd-border-strong: rgba(0, 0, 0, 0.28);
+  --sd-accent: #0d0d0d;
+  --sd-accent-hover: #262626;
+  --sd-accent-soft: rgba(0, 0, 0, 0.05);
+  --sd-on-accent: #ffffff;
+  --sd-ok: #0d0d0d;
+  --sd-ok-bg: #f4f4f4;
+  --sd-warning: #5d5d5d;
+  --sd-warning-bg: #f4f4f4;
+  --sd-danger: #0d0d0d;
+  --sd-danger-bg: #f4f4f4;
+  --data-1: #0d0d0d;
+  --data-2: #5d5d5d;
+  --data-3: #8f8f8f;
+  --data-4: #3a3a3a;
+  --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --shadow-drawer: -1px 0 0 rgba(0, 0, 0, 0.1);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  --sd-font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --sd-font-prose: "Lora", Georgia, "Times New Roman", serif;
+  --sd-font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+.dark .sd-workspace:not([data-theme="light"]),
+.sd-workspace[data-theme="dark"] {
+  --sd-canvas: #212121;
+  --sd-paper: #2f2f2f;
+  --sd-sheet: #171717;
+  --sd-surface-2: #2f2f2f;
+  --sd-surface-3: #3a3a3a;
+  --sd-ink-strong: #ececec;
+  --sd-ink-default: #d4d4d4;
+  --sd-ink-muted: #b4b4b4;
+  --sd-border-hairline: rgba(255, 255, 255, 0.12);
+  --sd-border-default: rgba(255, 255, 255, 0.16);
+  --sd-border-strong: rgba(255, 255, 255, 0.3);
+  --sd-accent: #ffffff;
+  --sd-accent-hover: #e5e5e5;
+  --sd-accent-soft: rgba(255, 255, 255, 0.08);
+  --sd-on-accent: #0d0d0d;
+  --sd-ok: #ececec;
+  --sd-ok-bg: #2f2f2f;
+  --sd-warning: #b4b4b4;
+  --sd-warning-bg: #2f2f2f;
+  --sd-danger: #ececec;
+  --sd-danger-bg: #2f2f2f;
+  --data-1: #ffffff;
+  --data-2: #b4b4b4;
+  --data-3: #8e8e8e;
+  --data-4: #d4d4d4;
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --shadow-drawer: -1px 0 0 rgba(255, 255, 255, 0.12);
+}
