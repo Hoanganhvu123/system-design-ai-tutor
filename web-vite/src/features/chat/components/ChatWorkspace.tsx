@@ -334,7 +334,15 @@ export default function ChatWorkspace() {
     isLoading: isCapabilityCatalogLoading,
     error: capabilityCatalogError,
   } = useCapabilityCatalog();
-  const { setActiveSessionId, language: appLanguage } = useAppShell();
+  const {
+    setActiveSessionId,
+    language: appLanguage,
+    sidebarCollapsed,
+    setSidebarCollapsed,
+  } = useAppShell();
+  const sidebarCollapsedRef = useRef(sidebarCollapsed);
+  sidebarCollapsedRef.current = sidebarCollapsed;
+  const sidebarAutoCollapsedRef = useRef(false);
 
   const {
     state,
@@ -1761,12 +1769,20 @@ export default function ChatWorkspace() {
     const onOpenArtifact = (event: Event) => {
       const detail = (event as CustomEvent<FilePreviewSource>).detail;
       if (!detail || !detail.htmlContent) return;
+      if (
+        typeof window !== "undefined" &&
+        window.innerWidth >= 1024 &&
+        !sidebarCollapsedRef.current
+      ) {
+        setSidebarCollapsed(true);
+        sidebarAutoCollapsedRef.current = true;
+      }
       setPreviewDrawerOpened(true);
       setPreviewSource(detail);
     };
     window.addEventListener("dt:open-artifact", onOpenArtifact);
     return () => window.removeEventListener("dt:open-artifact", onOpenArtifact);
-  }, []);
+  }, [setSidebarCollapsed]);
 
   // Fold all messages once per state.messages change to power the
   // SessionActivityPanel on the right (tools, KBs, space refs, attachments).
@@ -2024,7 +2040,11 @@ export default function ChatWorkspace() {
 
   const handleClosePreview = useCallback(() => {
     setPreviewSource(null);
-  }, []);
+    if (sidebarAutoCollapsedRef.current) {
+      setSidebarCollapsed(false);
+      sidebarAutoCollapsedRef.current = false;
+    }
+  }, [setSidebarCollapsed]);
 
   const handleDragEnter = useCallback((e: React.DragEvent) => {
     e.preventDefault();

@@ -81,6 +81,10 @@ export default function FilePreviewDrawer({
   // work eats every frame and the chat squeeze visibly stalls. Deferring
   // the body keeps the main thread free for the slide animations.
   const [bodyMounted, setBodyMounted] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [customWidth, setCustomWidth] = useState<number | null>(null);
+  const [isResizing, setIsResizing] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   // Mirror `source` synchronously DURING render. React commits a single
@@ -121,30 +125,86 @@ export default function FilePreviewDrawer({
   // chat's padding-right transition starts.
   const visible = open;
 
-  // Focus the close button on open so keyboard users can immediately ESC.
+  // Focus the drawer container (not the Close button) so ESC works
+  // immediately without triggering Close's hover/focus tooltip.
   useEffect(() => {
-    if (visible) closeBtnRef.current?.focus();
+    if (visible) {
+      drawerRef.current?.focus({ preventScroll: true });
+    } else {
+      setIsFullscreen(false);
+    }
   }, [visible]);
 
-  // ESC closes (only while visible — listening on document is fine since the
-  // drawer is global).
+  // ESC exits fullscreen first, otherwise closes the drawer.
   useEffect(() => {
     if (!visible) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        if (isFullscreen) {
+          setIsFullscreen(false);
+        } else {
+          onClose();
+        }
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [visible, onClose]);
+  }, [visible, isFullscreen, onClose]);
 
   const previewUrl = renderedSource
     ? resolveSourceUrl(renderedSource, apiUrl)
     : null;
   const downloadUrl = previewUrl;
   const previewKind = renderedSource ? previewKindFor(renderedSource) : null;
+  const isHtml = previewKind === "html";
+
+  const drawerSplitCss =
+    customWidth !== null
+      ? `${customWidth}px`
+      : isHtml
+        ? "min(680px, 56vw)"
+        : "min(560px, 92vw)";
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (visible) {
+      root.style.setProperty("--preview-drawer-width", drawerSplitCss);
+    } else {
+      root.style.removeProperty("--preview-drawer-width");
+    }
+    return () => {
+      root.style.removeProperty("--preview-drawer-width");
+    };
+  }, [visible, drawerSplitCss]);
+
+  const handleResizeStart = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (isFullscreen) return;
+    e.preventDefault();
+    setIsResizing(true);
+    document.documentElement.setAttribute("data-viewer-resizing", "true");
+
+    const onMove = (ev: PointerEvent) => {
+      const maxW = Math.max(480, Math.floor(window.innerWidth * 0.72));
+      const next = Math.max(480, Math.min(maxW, Math.round(window.innerWidth - ev.clientX)));
+      setCustomWidth(next);
+    };
+    const onUp = () => {
+      setIsResizing(false);
+      document.documentElement.removeAttribute("data-viewer-resizing");
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  }, [isFullscreen]);
+
+  const handleToggleFullscreen = useCallback(() => {
+    setIsFullscreen((prev) => !prev);
+  }, []);
 
   const [copied, setCopied] = useState(false);
   const [openingInReader, setOpeningInReader] = useState(false);
@@ -210,31 +270,50 @@ export default function FilePreviewDrawer({
 
   return (
     <div
+      ref={drawerRef}
+      tabIndex={-1}
       role="dialog"
       aria-hidden={!visible}
       aria-label={t("File preview: {{name}}", { name: filename })}
       // Full-screen sheet below the drawer breakpoint, matching
       // SessionViewerPanel — a 92vw overlay on a phone is an awkward
       // near-miss rather than a usable second column.
-      className={`fixed right-0 top-0 z-[30] flex h-dvh w-full flex-col border-l border-[var(--border)] bg-[var(--card)] md:w-[min(560px,92vw)] ${
+      className={`fixed right-0 top-0 flex h-dvh w-full flex-col border-l border-[var(--border)] bg-[var(--card)] outline-none ${
+        isFullscreen
+          ? "z-[45] md:w-screen"
+          : "z-[30] md:w-[var(--preview-drawer-w,560px)]"
+      } ${
         // shadow-2xl only while visible — parked off-screen at translate-x-full,
         // the blurred shadow still bleeds ~38px back onto the viewport's right
         // edge. Dropping it off-screen kills that stray sliver.
         visible ? "translate-x-0 shadow-2xl" : "translate-x-full"
       }`}
       style={{
+        "--preview-drawer-w": drawerSplitCss,
         // Hand the transform to the GPU compositor for a buttery slide.
         willChange: "transform",
-        transition: "transform var(--viewer-dur) var(--viewer-ease)",
+        transition: isResizing
+          ? "none"
+          : "transform var(--viewer-dur) var(--viewer-ease), width 180ms ease",
         // While off-screen the drawer must not steal pointer events from
         // the chat behind it.
         pointerEvents: visible ? "auto" : "none",
-      }}
+      } as React.CSSProperties}
     >
+      {visible && !isFullscreen && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize artifact drawer"
+          onPointerDown={handleResizeStart}
+          className="absolute bottom-0 left-0 top-0 z-20 hidden w-1.5 cursor-col-resize transition-colors hover:bg-[var(--primary)]/35 active:bg-[var(--primary)]/55 md:block"
+        />
+      )}
       {renderedSource && (
         <>
-          {/* Header */}
-          <div className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
+          {/* Header — suppressed for HTML Artifacts because HtmlArtifactPreview renders ONE unified 44px Studio Header */}
+          {!isHtml && (
+            <div className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--card)] px-4 py-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--muted)]/60">
               <HeaderIcon size={18} strokeWidth={1.5} className={spec.tint} />
             </div>
@@ -314,6 +393,7 @@ export default function FilePreviewDrawer({
               </button>
             </Tooltip>
           </div>
+          )}
 
           {readerError && (
             <div className="border-b border-[var(--destructive)]/20 bg-[var(--destructive)]/[0.06] px-4 py-2 text-[10.5px] text-[var(--destructive)]">
@@ -330,6 +410,10 @@ export default function FilePreviewDrawer({
                 source={renderedSource}
                 previewUrl={previewUrl}
                 kind={previewKind}
+                onClose={onClose}
+                isFullscreen={isFullscreen}
+                onToggleFullscreen={handleToggleFullscreen}
+                isResizing={isResizing}
               />
             )}
           </div>
@@ -348,10 +432,18 @@ const PreviewBody = memo(function PreviewBody({
   source,
   previewUrl,
   kind,
+  onClose,
+  isFullscreen,
+  onToggleFullscreen,
+  isResizing,
 }: {
   source: FilePreviewSource;
   previewUrl: string | null;
   kind: ReturnType<typeof previewKindFor> | null;
+  onClose: () => void;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
+  isResizing: boolean;
 }) {
   const filename = source.filename;
   const rawExtractedTextUrl = source.extractedTextUrl;
@@ -382,7 +474,16 @@ const PreviewBody = memo(function PreviewBody({
   }
 
   if (kind === "html") {
-    return <HtmlArtifactPreview source={source} previewUrl={previewUrl} />;
+    return (
+      <HtmlArtifactPreview
+        source={source}
+        previewUrl={previewUrl}
+        onClose={onClose}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={onToggleFullscreen}
+        isResizing={isResizing}
+      />
+    );
   }
 
   // Everything else needs a fetchable URL. Without one we fall back.

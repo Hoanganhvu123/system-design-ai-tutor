@@ -331,35 +331,87 @@ const ISO_ENGINE_SCRIPT =
     return false;
   }
 
-  function getPalette(tone, dark) {
-    var lightMap = {
-      neutral: { top: "#f8f7f2", left: "#e6e2d8", right: "#cfc9bc", stroke: "#5c574f", text: "#1f1d1b" },
-      plate:   { top: "#f2efe7", left: "#ddd8cb", right: "#c4bdb0", stroke: "#6e675e", text: "#3b3732" },
-      accent:  { top: "#f39d7e", left: "#d97757", right: "#a94a2b", stroke: "#642612", text: "#ffffff" },
-      ok:      { top: "#6ee7b7", left: "#22c55e", right: "#15803d", stroke: "#0c4a24", text: "#052e16" },
-      warn:    { top: "#fcd34d", left: "#f59e0b", right: "#b45309", stroke: "#6b2f04", text: "#451a03" },
-      err:     { top: "#fca5a5", left: "#ef4444", right: "#b91c1c", stroke: "#650d0d", text: "#ffffff" },
-      blue:    { top: "#93c5fd", left: "#3b82f6", right: "#1d4ed8", stroke: "#172554", text: "#ffffff" },
-      dark:    { top: "#64748b", left: "#475569", right: "#1e293b", stroke: "#0f172a", text: "#f8fafc" }
+  function ensureDockStyles() {
+    if (document.querySelector('style[data-dt-iso-dock-style]')) return;
+    var st = document.createElement("style");
+    st.setAttribute("data-dt-iso-dock-style", "1");
+    st.textContent = [
+      ".dt-iso-dock{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-family:system-ui,-apple-system,sans-serif;}",
+      ".dt-iso-gauges{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;}",
+      ".dt-iso-gauge-card{flex:1 1 128px;min-width:120px;display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:10px;border:1px solid rgba(0,0,0,0.1);background:#ffffff;}",
+      ".dt-iso-gauge-meta{display:flex;flex-direction:column;min-width:0;}",
+      ".dt-iso-gauge-val{font:700 13px/1.2 ui-monospace,monospace;color:#0d0d0d;}",
+      ".dt-iso-gauge-lbl{font:500 11px/1.3 system-ui,sans-serif;color:#5d5d5d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
+      ".dt-iso-inspector{padding:10px 13px;border-radius:10px;border:1px solid rgba(0,0,0,0.1);background:#f9f9f9;display:flex;flex-direction:column;justify-content:center;gap:3px;}",
+      ".dt-iso-inspector-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}",
+      ".dt-iso-inspector-title{font:600 12.5px/1.3 system-ui,sans-serif;color:#0d0d0d;}",
+      ".dt-iso-inspector-badge{font:600 10px/1 ui-monospace,monospace;padding:3px 6px;border-radius:4px;background:rgba(0,0,0,0.06);color:#5d5d5d;text-transform:uppercase;}",
+      ".dt-iso-inspector-sub{font:500 11px/1.35 ui-monospace,monospace;color:#5d5d5d;}",
+      ".dt-iso-inspector-detail{font:400 12px/1.45 system-ui,sans-serif;color:#3b3834;margin-top:2px;}",
+      ".dt-iso-dark .dt-iso-gauge-card{background:#1c1b1a;border-color:#2f2d2a;}",
+      ".dt-iso-dark .dt-iso-gauge-val{color:#f4f1ea;}",
+      ".dt-iso-dark .dt-iso-gauge-lbl{color:#a39d93;}",
+      ".dt-iso-dark .dt-iso-inspector{background:#171615;border-color:#2f2d2a;}",
+      ".dt-iso-dark .dt-iso-inspector-title{color:#f4f1ea;}",
+      ".dt-iso-dark .dt-iso-inspector-badge{background:rgba(255,255,255,0.08);color:#c2bbb0;}",
+      ".dt-iso-dark .dt-iso-inspector-sub{color:#a39d93;}",
+      ".dt-iso-dark .dt-iso-inspector-detail{color:#d5cfc5;}",
+      "[data-iso-solid]{cursor:pointer;transition:opacity 140ms ease;}",
+      "[data-iso-solid]:hover{opacity:0.92;}"
+    ].join("");
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function getPalette(tone, dark, highlight) {
+    // Calm Industrial CAD monochrome palettes by default; focused semantic accents when highlighted
+    var lightCalm = {
+      neutral: { top: "#f8f7f3", left: "#e8e4da", right: "#d3cdc0", stroke: "#6e685f", text: "#181715", rim: "#c96240" },
+      plate:   { top: "#f2efe7", left: "#ded9cd", right: "#c7c0b2", stroke: "#7b746a", text: "#3b3732", rim: "#6e685f" },
+      dark:    { top: "#525866", left: "#383d47", right: "#22252c", stroke: "#14161b", text: "#f8fafc", rim: "#94a3b8" },
+      accent:  { top: "#f3e6e0", left: "#e2cac0", right: "#cca99b", stroke: "#7c584a", text: "#2b1d17", rim: "#c96240" },
+      ok:      { top: "#e6efe9", left: "#cedfd4", right: "#b0c9b9", stroke: "#4f6b5a", text: "#17261d", rim: "#1f7a4d" },
+      warn:    { top: "#f5eedc", left: "#e4d5b4", right: "#ccb88c", stroke: "#756038", text: "#29200e", rim: "#b45309" },
+      err:     { top: "#f3e4e4", left: "#e0c4c4", right: "#c99f9f", stroke: "#784848", text: "#2e1515", rim: "#b91c1c" },
+      blue:    { top: "#e4ecf5", left: "#c9d7e8", right: "#aabed6", stroke: "#4d6480", text: "#162230", rim: "#2563eb" }
     };
-    var darkMap = {
-      neutral: { top: "#373530", left: "#292723", right: "#1d1c19", stroke: "#8c8478", text: "#f4f1ea" },
-      plate:   { top: "#272522", left: "#1d1c19", right: "#141311", stroke: "#666057", text: "#c9c2b5" },
-      accent:  { top: "#ea8c6e", left: "#c45d3c", right: "#8f3c22", stroke: "#ffd0bf", text: "#ffffff" },
-      ok:      { top: "#4ade80", left: "#16a34a", right: "#14532d", stroke: "#bbf7d0", text: "#022c22" },
-      warn:    { top: "#fbbf24", left: "#d97706", right: "#92400e", stroke: "#fde68a", text: "#1c1917" },
-      err:     { top: "#f87171", left: "#dc2626", right: "#991b1b", stroke: "#fecaca", text: "#ffffff" },
-      blue:    { top: "#60a5fa", left: "#2563eb", right: "#1e40af", stroke: "#bfdbfe", text: "#ffffff" },
-      dark:    { top: "#475569", left: "#334155", right: "#0f172a", stroke: "#94a3b8", text: "#f8fafc" }
+    var lightHot = {
+      neutral: { top: "#f5e3db", left: "#df8a6c", right: "#b85535", stroke: "#782f18", text: "#ffffff", rim: "#b44622" },
+      plate:   { top: "#ece7dc", left: "#d6cfc0", right: "#bdb5a4", stroke: "#5c554b", text: "#1f1d1b", rim: "#b45309" },
+      dark:    { top: "#64748b", left: "#475569", right: "#1e293b", stroke: "#0f172a", text: "#f8fafc", rim: "#d97757" },
+      accent:  { top: "#f2a68a", left: "#d97757", right: "#a94a2b", stroke: "#692813", text: "#ffffff", rim: "#9a3412" },
+      ok:      { top: "#8fd9b6", left: "#3d9970", right: "#246b4b", stroke: "#14422d", text: "#ffffff", rim: "#15803d" },
+      warn:    { top: "#fbd37d", left: "#e0911f", right: "#a66208", stroke: "#693b04", text: "#291802", rim: "#b45309" },
+      err:     { top: "#f59d9d", left: "#dc5252", right: "#a12828", stroke: "#631212", text: "#ffffff", rim: "#b91c1c" },
+      blue:    { top: "#9dc2f7", left: "#437ed9", right: "#2352a3", stroke: "#153266", text: "#ffffff", rim: "#1d4ed8" }
     };
-    var map = dark ? darkMap : lightMap;
-    return map[tone] || map.neutral;
+    var darkCalm = {
+      neutral: { top: "#383530", left: "#2a2824", right: "#1e1c19", stroke: "#827a6f", text: "#f4f1ea", rim: "#ea8c6e" },
+      plate:   { top: "#272522", left: "#1d1b19", right: "#141311", stroke: "#615b52", text: "#c9c2b5", rim: "#827a6f" },
+      dark:    { top: "#475569", left: "#334155", right: "#0f172a", stroke: "#94a3b8", text: "#f8fafc", rim: "#cbd5e1" },
+      accent:  { top: "#4a3832", left: "#382924", right: "#291d19", stroke: "#9e7769", text: "#f7ebe6", rim: "#ea8c6e" },
+      ok:      { top: "#2f4237", left: "#22332a", right: "#18241d", stroke: "#6f9680", text: "#e6f4ec", rim: "#4ade80" },
+      warn:    { top: "#453b29", left: "#332b1c", right: "#241e13", stroke: "#9c8354", text: "#faf0dc", rim: "#fbbf24" },
+      err:     { top: "#473030", left: "#362222", right: "#261616", stroke: "#a16868", text: "#fae6e6", rim: "#f87171" },
+      blue:    { top: "#2f3d4f", left: "#232f3d", right: "#18212b", stroke: "#708eb3", text: "#e6f0fa", rim: "#60a5fa" }
+    };
+    var darkHot = {
+      neutral: { top: "#e58f70", left: "#c25b39", right: "#8a3a20", stroke: "#ffd2c2", text: "#ffffff", rim: "#ffd166" },
+      plate:   { top: "#322f2a", left: "#24221e", right: "#171613", stroke: "#a39a8c", text: "#f4f1ea", rim: "#fbbf24" },
+      dark:    { top: "#64748b", left: "#475569", right: "#1e293b", stroke: "#cbd5e1", text: "#f8fafc", rim: "#ea8c6e" },
+      accent:  { top: "#ea8c6e", left: "#c45d3c", right: "#8f3c22", stroke: "#ffd0bf", text: "#ffffff", rim: "#ffd166" },
+      ok:      { top: "#52c48c", left: "#25855a", right: "#17593b", stroke: "#bbf7d0", text: "#ffffff", rim: "#4ade80" },
+      warn:    { top: "#fbbf24", left: "#d97706", right: "#92400e", stroke: "#fde68a", text: "#1c1917", rim: "#fde68a" },
+      err:     { top: "#f87171", left: "#dc2626", right: "#991b1b", stroke: "#fecaca", text: "#ffffff", rim: "#fecaca" },
+      blue:    { top: "#60a5fa", left: "#2563eb", right: "#1e40af", stroke: "#bfdbfe", text: "#ffffff", rim: "#93c5fd" }
+    };
+    var table = dark ? (highlight ? darkHot : darkCalm) : (highlight ? lightHot : lightCalm);
+    return table[tone] || table.neutral;
   }
 
   function createRig(svgEl, opts) {
     opts = opts || {};
     var width = Number(opts.width || 820);
-    var height = Number(opts.height || 420);
+    var height = Number(opts.height || 410);
     var azimuth = Number(opts.azimuth !== undefined ? opts.azimuth : 42) * Math.PI / 180;
     var elevation = Number(opts.elevation !== undefined ? opts.elevation : 30) * Math.PI / 180;
     var ca = Math.cos(azimuth), sa = Math.sin(azimuth);
@@ -373,6 +425,7 @@ const ISO_ENGINE_SCRIPT =
     var pipes = [];
     var gauges = [];
     var pipeSeq = 0;
+    var selectedSolidId = null;
 
     function rawIso(x, y, z) {
       return {
@@ -383,6 +436,144 @@ const ISO_ENGINE_SCRIPT =
 
     function ptsStr(arr) {
       return arr.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ");
+    }
+
+    function shortText(s, maxLen) {
+      var str = String(s || "");
+      return str.length > maxLen ? str.slice(0, maxLen - 1) + "…" : str;
+    }
+
+    function getOrCreateDock() {
+      if (!svgEl || !svgEl.parentNode) return null;
+      ensureDockStyles();
+      var sib = svgEl.nextElementSibling;
+      if (sib && sib.classList && sib.classList.contains("dt-iso-dock")) {
+        return sib;
+      }
+      var dock = document.createElement("div");
+      dock.className = "dt-iso-dock";
+      svgEl.parentNode.insertBefore(dock, svgEl.nextSibling);
+      return dock;
+    }
+
+    function buildGaugeSvg(g, dark) {
+      var R = 19, cx = 23, cy = 23;
+      var val = Math.max(0, Number(g.value || 0));
+      var maxVal = Math.max(1, Number(g.max || 100));
+      var ratio = Math.max(0, Math.min(1, val / maxVal));
+      var startDeg = -215, endDeg = 35;
+      var totalDeg = endDeg - startDeg;
+      var curDeg = startDeg + ratio * totalDeg;
+      var color = (g.errAt !== undefined && val >= Number(g.errAt))
+        ? "#dc2626"
+        : ((g.warnAt !== undefined && val >= Number(g.warnAt)) ? "#d97706" : (dark ? "#34d399" : "#15803d"));
+
+      function polar(deg, rad) {
+        var r = deg * Math.PI / 180;
+        return { x: cx + Math.cos(r) * rad, y: cy + Math.sin(r) * rad };
+      }
+      function arcPath(d0, d1, rad) {
+        var p0 = polar(d0, rad), p1 = polar(d1, rad);
+        var large = (d1 - d0) > 180 ? 1 : 0;
+        return "M " + p0.x.toFixed(1) + " " + p0.y.toFixed(1) + " A " + rad + " " + rad + " 0 " + large + " 1 " + p1.x.toFixed(1) + " " + p1.y.toFixed(1);
+      }
+
+      var trackStroke = dark ? "#2f2d2a" : "#e6e2d8";
+      var needleTip = polar(curDeg, R - 4);
+      var s = el("svg", { width: 46, height: 46, viewBox: "0 0 46 46", style: "flex:0 0 46px;" });
+      el("path", { d: arcPath(startDeg, endDeg, R), fill: "none", stroke: trackStroke, "stroke-width": 4, "stroke-linecap": "round" }, s);
+      if (ratio > 0.01) {
+        el("path", { d: arcPath(startDeg, curDeg, R), fill: "none", stroke: color, "stroke-width": 4, "stroke-linecap": "round" }, s);
+      }
+      el("line", { x1: cx, y1: cy, x2: needleTip.x.toFixed(1), y2: needleTip.y.toFixed(1), stroke: color, "stroke-width": 2, "stroke-linecap": "round" }, s);
+      el("circle", { cx: cx, cy: cy, r: 2.6, fill: dark ? "#f4f1ea" : "#0d0d0d" }, s);
+      return { svg: s, color: color };
+    }
+
+    function renderDock(dark, solidRecords) {
+      var dock = getOrCreateDock();
+      if (!dock) return;
+      dock.innerHTML = "";
+      dock.className = dark ? "dt-iso-dock dt-iso-dark" : "dt-iso-dock";
+
+      var labeledSolids = solidRecords.filter(function (rec) { return Boolean(rec.label); });
+      if (gauges.length === 0 && labeledSolids.length === 0) {
+        dock.style.display = "none";
+        return;
+      }
+      dock.style.display = "grid";
+
+      if (gauges.length > 0) {
+        var gWrap = document.createElement("div");
+        gWrap.className = "dt-iso-gauges";
+        gauges.forEach(function (g) {
+          var card = document.createElement("div");
+          card.className = "dt-iso-gauge-card";
+          var dial = buildGaugeSvg(g, dark);
+          card.appendChild(dial.svg);
+
+          var meta = document.createElement("div");
+          meta.className = "dt-iso-gauge-meta";
+          var valEl = document.createElement("div");
+          valEl.className = "dt-iso-gauge-val";
+          valEl.style.color = dial.color;
+          valEl.textContent = String(g.value) + (g.unit ? " " + String(g.unit) : "");
+          meta.appendChild(valEl);
+
+          if (g.label) {
+            var lblEl = document.createElement("div");
+            lblEl.className = "dt-iso-gauge-lbl";
+            lblEl.textContent = String(g.label);
+            meta.appendChild(lblEl);
+          }
+          card.appendChild(meta);
+          gWrap.appendChild(card);
+        });
+        dock.appendChild(gWrap);
+      }
+
+      if (labeledSolids.length > 0) {
+        var activeRec = null;
+        for (var i = 0; i < labeledSolids.length; i++) {
+          if (selectedSolidId && labeledSolids[i].id === selectedSolidId) { activeRec = labeledSolids[i]; break; }
+        }
+        if (!activeRec) {
+          for (var j = 0; j < labeledSolids.length; j++) {
+            if (labeledSolids[j].highlight) { activeRec = labeledSolids[j]; break; }
+          }
+        }
+        if (!activeRec) activeRec = labeledSolids[0];
+
+        var insp = document.createElement("div");
+        insp.className = "dt-iso-inspector";
+
+        var head = document.createElement("div");
+        head.className = "dt-iso-inspector-head";
+        var tEl = document.createElement("div");
+        tEl.className = "dt-iso-inspector-title";
+        tEl.textContent = String(activeRec.label || "Component");
+        var badge = document.createElement("span");
+        badge.className = "dt-iso-inspector-badge";
+        badge.textContent = activeRec.highlight ? "ACTIVE" : (activeRec.kind === "cyl" ? "CYLINDER" : "MODULE");
+        head.appendChild(tEl);
+        head.appendChild(badge);
+        insp.appendChild(head);
+
+        if (activeRec.sublabel) {
+          var sEl = document.createElement("div");
+          sEl.className = "dt-iso-inspector-sub";
+          sEl.textContent = String(activeRec.sublabel);
+          insp.appendChild(sEl);
+        }
+
+        var dEl = document.createElement("div");
+        dEl.className = "dt-iso-inspector-detail";
+        dEl.textContent = activeRec.detail
+          ? String(activeRec.detail)
+          : "Nhấp vào bất kỳ khối 3D nào trên sơ đồ để kiểm tra thông số và trạng thái luồng thực thi.";
+        insp.appendChild(dEl);
+        dock.appendChild(insp);
+      }
     }
 
     var rig = {
@@ -418,7 +609,7 @@ const ISO_ENGINE_SCRIPT =
         svgEl.setAttribute("viewBox", "0 0 " + width + " " + height);
         svgEl.setAttribute("preserveAspectRatio", "xMidYMid meet");
 
-        // 1. Collect sample points for auto-fit camera
+        // 1. Collect sample points for auto-fit camera (plates, solids, pipes only — gauges live in dock)
         var rawPts = [];
         function addBoxSamples(x, y, z, w, d, h) {
           var xs = [x, x + w], ys = [y, y + d], zs = [z, z + h];
@@ -443,10 +634,6 @@ const ISO_ENGINE_SCRIPT =
             rawPts.push(rawIso(Number(pt[0] || 0), Number(pt[1] || 0), Number(pt[2] || 0)));
           });
         });
-        gauges.forEach(function (g) {
-          var gr = Number(g.r || 32), gx = Number(g.x || 0), gy = Number(g.y || 0), gz = Number(g.z || 0);
-          addBoxSamples(gx - gr, gy - gr, gz, gr * 2, gr * 2, gr * 2.2);
-        });
 
         var scale = Number(opts.scale || 1);
         var ox = Number(opts.originX !== undefined ? opts.originX : width * 0.5);
@@ -462,7 +649,7 @@ const ISO_ENGINE_SCRIPT =
           var spanX = Math.max(40, maxX - minX);
           var spanY = Math.max(40, maxY - minY);
           var padTop = (figLabel || titleLabel) ? 48 : 26;
-          var padX = 48, padBottom = 34;
+          var padX = 48, padBottom = 36;
           scale = Math.min((width - padX * 2) / spanX, (height - padTop - padBottom) / spanY, 1.85);
           ox = width * 0.5 - ((minX + maxX) * 0.5) * scale;
           oy = padTop + (height - padTop - padBottom) * 0.5 - ((minY + maxY) * 0.5) * scale;
@@ -473,15 +660,13 @@ const ISO_ENGINE_SCRIPT =
           return { x: ox + r.x * scale, y: oy + r.y * scale };
         }
 
-        // Defs for crisp glow/shadow
         var defs = el("defs", null, svgEl);
-        var gridBg = el("rect", {
+        el("rect", {
           x: 1, y: 1, width: width - 2, height: height - 2, rx: 10,
           fill: dark ? "#141413" : "#faf8f3",
           stroke: dark ? "#2f2d2a" : "#e3ddd2",
           "stroke-width": 1
         }, svgEl);
-        void gridBg;
 
         if (figLabel || titleLabel) {
           if (figLabel) {
@@ -501,169 +686,241 @@ const ISO_ENGINE_SCRIPT =
           }
         }
 
-        // 2. Render Baseplates
-        plates.forEach(function (p) {
-          var x = Number(p.x || 0), y = Number(p.y || 0), z = Number(p.z !== undefined ? p.z : -14);
-          var w = Number(p.w || 300), d = Number(p.d || 220), h = Number(p.h || 14);
-          var pal = getPalette("plate", dark);
-          drawBox(svgEl, x, y, z, w, d, h, pal, false);
-          if (p.screws !== false) {
-            var corners = [[x + 10, y + 10], [x + w - 10, y + 10], [x + 10, y + d - 10], [x + w - 10, y + d - 10]];
-            corners.forEach(function (c) {
-              var pt = proj(c[0], c[1], z + h + 0.5);
-              el("circle", { cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), r: Math.max(2, 2.5 * scale), fill: pal.stroke, opacity: 0.45 }, svgEl);
-            });
-          }
-          if (p.ticks !== false) {
-            var step = Math.max(20, Math.round(w / 14));
-            for (var tx = x + 16; tx < x + w - 12; tx += step) {
-              var t0 = proj(tx, y + d, z + h), t1 = proj(tx, y + d - 5, z + h);
-              el("line", { x1: t0.x.toFixed(1), y1: t0.y.toFixed(1), x2: t1.x.toFixed(1), y2: t1.y.toFixed(1), stroke: pal.stroke, "stroke-width": 0.8, opacity: 0.45 }, svgEl);
+        var placedLabels = [];
+        function placeLabelBox(cx, cy, w, h) {
+          var x1 = cx - w * 0.5, x2 = cx + w * 0.5;
+          var offsets = [0, -22, 22, -40, 40];
+          for (var o = 0; o < offsets.length; o++) {
+            var tryY = Math.max(30 + h * 0.5, Math.min(height - 16 - h * 0.5, cy + offsets[o]));
+            var y1 = tryY - h * 0.5, y2 = tryY + h * 0.5;
+            var hit = false;
+            for (var p = 0; p < placedLabels.length; p++) {
+              var b = placedLabels[p];
+              if (x1 < b.x2 + 4 && x2 > b.x1 - 4 && y1 < b.y2 + 3 && y2 > b.y1 - 3) {
+                hit = true;
+                break;
+              }
+            }
+            if (!hit || o === offsets.length - 1) {
+              placedLabels.push({ x1: x1, y1: y1, x2: x2, y2: y2 });
+              return { x: cx, y: tryY, shifted: Math.abs(tryY - cy) > 6 };
             }
           }
-          if (p.label) {
-            var lp = proj(x + w * 0.5, y + d + 12, z);
-            var pl = el("text", { x: lp.x.toFixed(1), y: (lp.y + 8).toFixed(1), "text-anchor": "middle", "font-size": 10.5, "font-family": "ui-monospace, monospace", fill: pal.text, opacity: 0.8 }, svgEl);
-            pl.textContent = String(p.label);
-          }
-        });
+          return { x: cx, y: cy, shifted: false };
+        }
 
-        function drawBox(parent, x, y, z, w, d, h, pal, highlight, label, sublabel) {
-          var g = el("g", null, parent);
+        function drawLabelPill(g, anchor, label, sublabel, edgeStroke, highlight, selected) {
+          if (!label) return;
+          var lbl = shortText(label, 26);
+          var sub = sublabel ? shortText(sublabel, 30) : "";
+          var pw = Math.max(50, Math.max(lbl.length * 6.2, sub.length * 5.0) + 16);
+          var ph = sub ? 27 : 18;
+          var pos = placeLabelBox(anchor.x, anchor.y - 4, pw, ph);
+
+          if (pos.shifted) {
+            el("line", {
+              x1: anchor.x.toFixed(1), y1: anchor.y.toFixed(1),
+              x2: pos.x.toFixed(1), y2: pos.y.toFixed(1),
+              stroke: edgeStroke, "stroke-width": 0.75, "stroke-dasharray": "2 2", opacity: 0.75
+            }, g);
+          }
+
+          var pillBg = dark ? "rgba(20,20,19,0.92)" : "rgba(255,255,255,0.94)";
+          var pillStroke = (selected || highlight) ? edgeStroke : (dark ? "#44403a" : "#d6cfc2");
+          el("rect", {
+            x: (pos.x - pw * 0.5).toFixed(1), y: (pos.y - ph * 0.5).toFixed(1),
+            width: pw.toFixed(1), height: ph, rx: 5,
+            fill: pillBg, stroke: pillStroke, "stroke-width": (selected || highlight) ? 1.15 : 0.75
+          }, g);
+          if (highlight) {
+            el("circle", {
+              cx: (pos.x - pw * 0.5 + 7).toFixed(1), cy: (pos.y - (sub ? 3 : 0)).toFixed(1),
+              r: 2.3, fill: edgeStroke
+            }, g);
+          }
+          var txt = el("text", {
+            x: (pos.x + (highlight ? 3 : 0)).toFixed(1), y: (pos.y + (sub ? -1.5 : 3.5)).toFixed(1),
+            "text-anchor": "middle", "font-size": 10.2, "font-weight": 600, "font-family": "system-ui, sans-serif",
+            fill: dark ? "#f4f1ea" : "#1f1d1b"
+          }, g);
+          txt.textContent = lbl;
+          if (sub) {
+            var subEl = el("text", {
+              x: pos.x.toFixed(1), y: (pos.y + 9.5).toFixed(1), "text-anchor": "middle",
+              "font-size": 8.4, "font-family": "ui-monospace, monospace",
+              fill: dark ? "#a39d93" : "#6b655f"
+            }, g);
+            subEl.textContent = sub;
+          }
+        }
+
+        function drawBox(parent, x, y, z, w, d, h, pal, highlight, selected, label, sublabel, interactiveId) {
+          var g = el("g", interactiveId ? { "data-iso-solid": interactiveId } : null, parent);
           var tFL = proj(x, y + d, z + h), tFR = proj(x + w, y + d, z + h);
           var tBR = proj(x + w, y, z + h), tBL = proj(x, y, z + h);
           var bFL = proj(x, y + d, z), bFR = proj(x + w, y + d, z), bBR = proj(x + w, y, z);
 
-          var edgeStroke = highlight ? (dark ? "#ffd166" : "#b45309") : pal.stroke;
-          var edgeWidth = highlight ? 1.7 : 0.9;
+          var edgeStroke = selected ? (dark ? "#fbbf24" : "#0d0d0d") : (highlight ? pal.rim : pal.stroke);
+          var edgeWidth = selected ? 1.55 : (highlight ? 1.25 : 0.75);
           el("polygon", { points: ptsStr([tBL, tBR, tFR, tFL]), fill: pal.top, stroke: edgeStroke, "stroke-width": edgeWidth, "stroke-linejoin": "round" }, g);
           el("polygon", { points: ptsStr([tFL, tFR, bFR, bFL]), fill: pal.left, stroke: edgeStroke, "stroke-width": edgeWidth, "stroke-linejoin": "round" }, g);
           el("polygon", { points: ptsStr([tFR, tBR, bBR, bFR]), fill: pal.right, stroke: edgeStroke, "stroke-width": edgeWidth, "stroke-linejoin": "round" }, g);
 
           if (label) {
             var c = proj(x + w * 0.5, y + d * 0.5, z + h + 2);
-            var lbl = String(label);
-            var fs = 10.5;
-            var pw = Math.max(48, lbl.length * 6.4 + 14);
-            var pillBg = dark ? "rgba(20,20,19,0.88)" : "rgba(255,255,255,0.92)";
-            var pillStroke = highlight ? edgeStroke : (dark ? "#44403a" : "#d6cfc2");
-            el("rect", {
-              x: (c.x - pw * 0.5).toFixed(1), y: (c.y - 10).toFixed(1),
-              width: pw.toFixed(1), height: sublabel ? 27 : 18, rx: 5,
-              fill: pillBg, stroke: pillStroke, "stroke-width": 0.9
-            }, g);
-            var txt = el("text", {
-              x: c.x.toFixed(1), y: (c.y + 3).toFixed(1), "text-anchor": "middle",
-              "font-size": fs, "font-weight": 600, "font-family": "system-ui, sans-serif",
-              fill: dark ? "#f4f1ea" : "#1f1d1b"
-            }, g);
-            txt.textContent = lbl;
-            if (sublabel) {
-              var sub = el("text", {
-                x: c.x.toFixed(1), y: (c.y + 13).toFixed(1), "text-anchor": "middle",
-                "font-size": 8.5, "font-family": "ui-monospace, monospace",
-                fill: dark ? "#a39d93" : "#6b655f"
-              }, g);
-              sub.textContent = String(sublabel);
-            }
+            drawLabelPill(g, c, label, sublabel, edgeStroke, highlight, selected);
           }
+          return g;
         }
 
-        function drawCylinder(parent, x, y, z, r, h, pal, highlight, label, sublabel) {
-          var g = el("g", null, parent);
-          var steps = 20;
+        function drawCylinder(parent, x, y, z, r, h, pal, highlight, selected, label, sublabel, interactiveId) {
+          var g = el("g", interactiveId ? { "data-iso-solid": interactiveId } : null, parent);
+          var steps = 28;
           var topPts = [], botPts = [];
           for (var i = 0; i < steps; i++) {
             var a = (i / steps) * Math.PI * 2;
             topPts.push(proj(x + Math.cos(a) * r, y + Math.sin(a) * r, z + h));
             botPts.push(proj(x + Math.cos(a) * r, y + Math.sin(a) * r, z));
           }
-          // Find leftmost and rightmost projected x for silhouette wall
+
+          // Silhouette tangents: leftmost and rightmost projected x
           var minIdx = 0, maxIdx = 0;
           for (var i2 = 1; i2 < steps; i2++) {
-            if (topPts[i2].x < topPts[minIdx].x) minIdx = i2;
-            if (topPts[i2].x > topPts[maxIdx].x) maxIdx = i2;
+            if (botPts[i2].x < botPts[minIdx].x) minIdx = i2;
+            if (botPts[i2].x > botPts[maxIdx].x) maxIdx = i2;
           }
+
+          // Choose the front half (larger average screen Y, facing the camera)
+          function collectArc(stepDir) {
+            var arr = [], sumY = 0, cur = minIdx;
+            while (true) {
+              arr.push(cur);
+              sumY += botPts[cur].y;
+              if (cur === maxIdx) break;
+              cur = (cur + stepDir + steps) % steps;
+              if (arr.length > steps + 2) break;
+            }
+            return { indices: arr, avgY: sumY / Math.max(1, arr.length) };
+          }
+          var arcFwd = collectArc(1);
+          var arcBwd = collectArc(-1);
+          var frontIndices = arcFwd.avgY >= arcBwd.avgY ? arcFwd.indices : arcBwd.indices;
+
           var wallPts = [];
-          var idx = minIdx;
-          while (true) {
-            wallPts.push(botPts[idx]);
-            if (idx === maxIdx) break;
-            idx = (idx + 1) % steps;
-            if (wallPts.length > steps + 2) break;
+          for (var fi = 0; fi < frontIndices.length; fi++) {
+            wallPts.push(botPts[frontIndices[fi]]);
           }
-          var rev = maxIdx;
-          while (true) {
-            wallPts.push(topPts[rev]);
-            if (rev === minIdx) break;
-            rev = (rev - 1 + steps) % steps;
-            if (wallPts.length > steps * 2 + 4) break;
+          for (var ri = frontIndices.length - 1; ri >= 0; ri--) {
+            wallPts.push(topPts[frontIndices[ri]]);
           }
-          var edgeStroke = highlight ? (dark ? "#ffd166" : "#b45309") : pal.stroke;
-          var edgeWidth = highlight ? 1.6 : 0.9;
+
+          // Right-half shaded strip for crisp cylindrical 4-tone modeling
+          var midCut = Math.floor(frontIndices.length * 0.52);
+          var rightShadePts = [];
+          for (var si = midCut; si < frontIndices.length; si++) {
+            rightShadePts.push(botPts[frontIndices[si]]);
+          }
+          for (var sri = frontIndices.length - 1; sri >= midCut; sri--) {
+            rightShadePts.push(topPts[frontIndices[sri]]);
+          }
+
+          var edgeStroke = selected ? (dark ? "#fbbf24" : "#0d0d0d") : (highlight ? pal.rim : pal.stroke);
+          var edgeWidth = selected ? 1.55 : (highlight ? 1.25 : 0.75);
           el("polygon", { points: ptsStr(wallPts), fill: pal.left, stroke: edgeStroke, "stroke-width": edgeWidth, "stroke-linejoin": "round" }, g);
+          if (rightShadePts.length >= 4) {
+            el("polygon", { points: ptsStr(rightShadePts), fill: pal.right, opacity: 0.65 }, g);
+            el("polygon", { points: ptsStr(wallPts), fill: "none", stroke: edgeStroke, "stroke-width": edgeWidth, "stroke-linejoin": "round" }, g);
+          }
           el("polygon", { points: ptsStr(topPts), fill: pal.top, stroke: edgeStroke, "stroke-width": edgeWidth, "stroke-linejoin": "round" }, g);
 
           if (label) {
             var c = proj(x, y, z + h + 2);
-            var lbl = String(label);
-            var pw = Math.max(46, lbl.length * 6.4 + 14);
-            el("rect", {
-              x: (c.x - pw * 0.5).toFixed(1), y: (c.y - 10).toFixed(1),
-              width: pw.toFixed(1), height: sublabel ? 27 : 18, rx: 5,
-              fill: dark ? "rgba(20,20,19,0.88)" : "rgba(255,255,255,0.92)",
-              stroke: dark ? "#44403a" : "#d6cfc2", "stroke-width": 0.9
-            }, g);
-            var txt = el("text", { x: c.x.toFixed(1), y: (c.y + 3).toFixed(1), "text-anchor": "middle", "font-size": 10.5, "font-weight": 600, "font-family": "system-ui, sans-serif", fill: dark ? "#f4f1ea" : "#1f1d1b" }, g);
-            txt.textContent = lbl;
-            if (sublabel) {
-              var sub = el("text", { x: c.x.toFixed(1), y: (c.y + 13).toFixed(1), "text-anchor": "middle", "font-size": 8.5, "font-family": "ui-monospace, monospace", fill: dark ? "#a39d93" : "#6b655f" }, g);
-              sub.textContent = String(sublabel);
-            }
+            drawLabelPill(g, c, label, sublabel, edgeStroke, highlight, selected);
           }
+          return g;
         }
 
-        // 3. Depth-sort and draw solids
-        var sorted = solids.map(function (s) {
+        // 2. Render Baseplates
+        plates.forEach(function (p) {
+          var x = Number(p.x || 0), y = Number(p.y || 0), z = Number(p.z !== undefined ? p.z : -14);
+          var w = Number(p.w || 300), d = Number(p.d || 220), h = Number(p.h || 14);
+          var pal = getPalette("plate", dark, false);
+          drawBox(svgEl, x, y, z, w, d, h, pal, false, false);
+          if (p.screws !== false) {
+            var corners = [[x + 10, y + 10], [x + w - 10, y + 10], [x + 10, y + d - 10], [x + w - 10, y + d - 10]];
+            corners.forEach(function (c) {
+              var pt = proj(c[0], c[1], z + h + 0.5);
+              el("circle", { cx: pt.x.toFixed(1), cy: pt.y.toFixed(1), r: Math.max(1.8, 2.3 * scale), fill: pal.stroke, opacity: 0.4 }, svgEl);
+            });
+          }
+          if (p.ticks !== false) {
+            var step = Math.max(22, Math.round(w / 14));
+            for (var tx = x + 16; tx < x + w - 12; tx += step) {
+              var t0 = proj(tx, y + d, z + h), t1 = proj(tx, y + d - 5, z + h);
+              el("line", { x1: t0.x.toFixed(1), y1: t0.y.toFixed(1), x2: t1.x.toFixed(1), y2: t1.y.toFixed(1), stroke: pal.stroke, "stroke-width": 0.75, opacity: 0.4 }, svgEl);
+            }
+          }
+          if (p.label) {
+            var lp = proj(x + w * 0.5, y + d + 12, z);
+            var pl = el("text", { x: lp.x.toFixed(1), y: (lp.y + 8).toFixed(1), "text-anchor": "middle", "font-size": 10, "font-family": "ui-monospace, monospace", fill: pal.text, opacity: 0.78 }, svgEl);
+            pl.textContent = String(p.label);
+          }
+        });
+
+        // 3. Depth-sort and draw interactive solids
+        var sorted = solids.map(function (s, idx) {
           var c = s.cfg;
           var cx = s.kind === "cyl" ? Number(c.x || 0) : Number(c.x || 0) + Number(c.w || 60) * 0.5;
           var cy = s.kind === "cyl" ? Number(c.y || 0) : Number(c.y || 0) + Number(c.d || 60) * 0.5;
           var cz = Number(c.z || 0);
           var depth = cx * ca * 0.3 + (cx * sa + cy * ca) + cz * 0.12;
-          return { s: s, depth: depth };
+          var sid = "solid-" + (c.id || idx);
+          return { s: s, depth: depth, sid: sid };
         });
         sorted.sort(function (a, b) { return a.depth - b.depth; });
 
         var solidLayer = el("g", null, svgEl);
+        var solidRecords = [];
         sorted.forEach(function (entry) {
-          var s = entry.s, c = s.cfg;
-          var pal = getPalette(String(c.tone || "neutral"), dark);
+          var s = entry.s, c = s.cfg, sid = entry.sid;
+          var highlight = Boolean(c.highlight);
+          var selected = Boolean(selectedSolidId && selectedSolidId === sid);
+          var pal = getPalette(String(c.tone || "neutral"), dark, highlight);
+          var node;
           if (s.kind === "cyl") {
-            drawCylinder(solidLayer, Number(c.x || 0), Number(c.y || 0), Number(c.z || 0), Number(c.r || 22), Number(c.h || 40), pal, Boolean(c.highlight), c.label, c.sublabel);
+            node = drawCylinder(solidLayer, Number(c.x || 0), Number(c.y || 0), Number(c.z || 0), Number(c.r || 22), Number(c.h || 40), pal, highlight, selected, c.label, c.sublabel, sid);
           } else {
-            drawBox(solidLayer, Number(c.x || 0), Number(c.y || 0), Number(c.z || 0), Number(c.w || 60), Number(c.d || 60), Number(c.h || 40), pal, Boolean(c.highlight), c.label, c.sublabel);
+            node = drawBox(solidLayer, Number(c.x || 0), Number(c.y || 0), Number(c.z || 0), Number(c.w || 60), Number(c.d || 60), Number(c.h || 40), pal, highlight, selected, c.label, c.sublabel, sid);
+          }
+          var rec = { id: sid, kind: s.kind, label: c.label, sublabel: c.sublabel, detail: c.detail, highlight: highlight };
+          solidRecords.push(rec);
+          if (node) {
+            node.addEventListener("click", function () {
+              selectedSolidId = (selectedSolidId === sid) ? null : sid;
+              rig.render();
+            });
           }
         });
 
         // 4. Draw animated 3D conduits / pipes
-        var pipeLayer = el("g", null, svgEl);
+        var pipeLayer = el("g", { style: "pointer-events:none;" }, svgEl);
         pipes.forEach(function (pp) {
           var pts = pp.pts || [];
           if (pts.length < 2) return;
           var cfg = pp.cfg || {};
           var mapped = pts.map(function (pt) { return proj(Number(pt[0] || 0), Number(pt[1] || 0), Number(pt[2] || 0)); });
           var dAttr = "M " + mapped.map(function (m) { return m.x.toFixed(1) + " " + m.y.toFixed(1); }).join(" L ");
-          var strokeColor = cfg.color || (cfg.tone ? getPalette(String(cfg.tone), dark).left : (dark ? "#d97757" : "#c45d3c"));
-          var pw = Number(cfg.width || 2.8);
+          var strokeColor = cfg.color || (cfg.tone ? getPalette(String(cfg.tone), dark, true).left : (dark ? "#ea8c6e" : "#c96240"));
+          var pw = Number(cfg.width || 2.5);
 
           el("path", {
             d: dAttr, fill: "none", stroke: dark ? "#0b0b0a" : "#ffffff",
-            "stroke-width": pw + 2.2, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.7
+            "stroke-width": pw + 2.0, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.72
           }, pipeLayer);
-          var pathEl = el("path", {
+          el("path", {
             d: dAttr, fill: "none", stroke: strokeColor,
             "stroke-width": pw, "stroke-linecap": "round", "stroke-linejoin": "round",
-            "stroke-dasharray": cfg.dashed ? "6 4" : undefined
+            "stroke-dasharray": cfg.dashed ? "5 4" : undefined
           }, pipeLayer);
 
           if (cfg.animate !== false) {
@@ -673,7 +930,7 @@ const ISO_ENGINE_SCRIPT =
             var cnt = Math.max(1, Math.min(6, Number(cfg.count || 3)));
             var dur = Math.max(0.5, Number(cfg.speed || 1.8));
             for (var k = 0; k < cnt; k++) {
-              var dot = el("circle", { r: 3.4, fill: strokeColor, stroke: "#ffffff", "stroke-width": 1 }, pipeLayer);
+              var dot = el("circle", { r: 3.1, fill: strokeColor, stroke: "#ffffff", "stroke-width": 0.9 }, pipeLayer);
               var anim = el("animateMotion", {
                 dur: dur + "s", begin: (-k * (dur / cnt)).toFixed(2) + "s",
                 repeatCount: "indefinite", rotate: "auto"
@@ -683,46 +940,13 @@ const ISO_ENGINE_SCRIPT =
           }
           if (cfg.label && mapped.length >= 2) {
             var mid = mapped[Math.floor(mapped.length / 2)];
-            var lt = el("text", { x: mid.x.toFixed(1), y: (mid.y - 8).toFixed(1), "text-anchor": "middle", "font-size": 9.5, "font-weight": 600, "font-family": "ui-monospace, monospace", fill: strokeColor }, pipeLayer);
+            var lt = el("text", { x: mid.x.toFixed(1), y: (mid.y - 8).toFixed(1), "text-anchor": "middle", "font-size": 9.2, "font-weight": 600, "font-family": "ui-monospace, monospace", fill: strokeColor }, pipeLayer);
             lt.textContent = String(cfg.label);
           }
-          void pathEl;
         });
 
-        // 5. Draw 3D Dial Gauges
-        var gaugeLayer = el("g", null, svgEl);
-        gauges.forEach(function (g) {
-          var gx = Number(g.x || 0), gy = Number(g.y || 0), gz = Number(g.z || 0);
-          var gr = Number(g.r || 32);
-          var pal = getPalette("neutral", dark);
-          drawCylinder(gaugeLayer, gx, gy, gz, gr * 0.42, 16, pal, false);
-          var center = proj(gx, gy, gz + 18 + gr);
-          var R = Math.max(24, gr * scale * 0.92);
-
-          el("circle", { cx: center.x.toFixed(1), cy: center.y.toFixed(1), r: R.toFixed(1), fill: dark ? "#1c1b1a" : "#ffffff", stroke: pal.stroke, "stroke-width": 2 }, gaugeLayer);
-          el("circle", { cx: center.x.toFixed(1), cy: center.y.toFixed(1), r: (R - 4).toFixed(1), fill: "none", stroke: dark ? "#2f2d2a" : "#e5e0d5", "stroke-width": 3 }, gaugeLayer);
-
-          var val = Math.max(0, Number(g.value || 0));
-          var maxVal = Math.max(1, Number(g.max || 100));
-          var ratio = Math.min(1, val / maxVal);
-          var startDeg = -215, endDeg = 35;
-          var needleDeg = startDeg + ratio * (endDeg - startDeg);
-          var rad = needleDeg * Math.PI / 180;
-          var needleColor = (g.errAt !== undefined && val >= Number(g.errAt)) ? "#ef4444" : ((g.warnAt !== undefined && val >= Number(g.warnAt)) ? "#f59e0b" : (dark ? "#34d399" : "#15803d"));
-
-          var nx = center.x + Math.cos(rad) * (R - 8);
-          var ny = center.y + Math.sin(rad) * (R - 8);
-          el("line", { x1: center.x.toFixed(1), y1: center.y.toFixed(1), x2: nx.toFixed(1), y2: ny.toFixed(1), stroke: needleColor, "stroke-width": 2.4, "stroke-linecap": "round" }, gaugeLayer);
-          el("circle", { cx: center.x.toFixed(1), cy: center.y.toFixed(1), r: 3.5, fill: pal.stroke }, gaugeLayer);
-
-          var vTxt = el("text", { x: center.x.toFixed(1), y: (center.y + R * 0.48).toFixed(1), "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, "font-family": "ui-monospace, monospace", fill: needleColor }, gaugeLayer);
-          vTxt.textContent = String(g.value) + (g.unit ? " " + String(g.unit) : "");
-
-          if (g.label) {
-            var gl = el("text", { x: center.x.toFixed(1), y: (center.y + R + 13).toFixed(1), "text-anchor": "middle", "font-size": 9.5, "font-weight": 600, "font-family": "ui-monospace, monospace", fill: dark ? "#a39d93" : "#6b655f" }, gaugeLayer);
-            gl.textContent = String(g.label);
-          }
-        });
+        // 5. Render Telemetry & Inspector Dock below SVG (clean floor, zero overlapping dials)
+        renderDock(dark, solidRecords);
 
         return rig;
       }

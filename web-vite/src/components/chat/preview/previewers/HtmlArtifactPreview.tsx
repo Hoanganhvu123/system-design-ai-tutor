@@ -8,7 +8,10 @@ import {
   Download,
   ExternalLink,
   Eye,
+  Maximize2,
+  Minimize2,
   RotateCw,
+  X,
 } from "lucide-react";
 import { prepareIframeHtml, type WidgetColorScheme } from "@/lib/iframe-html";
 import {
@@ -22,6 +25,10 @@ import type { FilePreviewSource } from "../previewerFor";
 interface HtmlArtifactPreviewProps {
   source: FilePreviewSource;
   previewUrl: string | null;
+  onClose?: () => void;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
+  isResizing?: boolean;
 }
 
 function wrapRawSvgAsHtml(svgMarkup: string, title: string): string {
@@ -57,6 +64,10 @@ ${svgMarkup}
 export default function HtmlArtifactPreview({
   source,
   previewUrl,
+  onClose,
+  isFullscreen = false,
+  onToggleFullscreen,
+  isResizing = false,
 }: HtmlArtifactPreviewProps) {
   const [viewMode, setViewMode] = useState<"preview" | "code">("preview");
   const [fetchedHtml, setFetchedHtml] = useState<string>("");
@@ -167,101 +178,137 @@ export default function HtmlArtifactPreview({
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }, [preparedHtml]);
 
-  if (loading) {
-    return (
-      <div className="flex h-full items-center justify-center text-xs text-[var(--muted-foreground)]">
-        Loading HTML artifact...
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex h-full items-center justify-center p-6 text-center text-xs text-red-600 dark:text-red-400">
-        {error}
-      </div>
-    );
-  }
+  const studioTitle = source.filename || "anatomy.html";
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-[var(--background)]">
-      {/* Sub-toolbar */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--muted)]/35 px-3 py-2">
-        <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5">
-          <button
-            type="button"
-            onClick={() => setViewMode("preview")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
-              viewMode === "preview"
-                ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-            }`}
-          >
-            <Eye size={12} />
-            <span>Preview</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setViewMode("code")}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
-              viewMode === "code"
-                ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-            }`}
-          >
-            <Code2 size={12} />
-            <span>Code</span>
-          </button>
+      {/* Unified 44px Studio Header */}
+      <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)] px-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--muted)]/50 text-[var(--primary)]">
+            <Code2 size={13} strokeWidth={1.9} />
+          </div>
+          <span className="truncate text-[12.5px] font-semibold text-[var(--foreground)]">
+            {studioTitle}
+          </span>
+          {source.subtitle && (
+            <span className="hidden truncate rounded border border-[var(--border)] bg-[var(--muted)]/45 px-1.5 py-0.5 font-mono text-[9.5px] font-medium uppercase tracking-wide text-[var(--muted-foreground)] sm:inline-flex">
+              {source.subtitle.split("·")[0]?.trim() || source.subtitle}
+            </span>
+          )}
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="inline-flex h-7 items-center rounded-lg border border-[var(--border)] bg-[var(--muted)]/40 p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("preview")}
+              className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] font-medium transition ${
+                viewMode === "preview"
+                  ? "bg-[var(--card)] text-[var(--foreground)] shadow-xs"
+                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              <Eye size={11.5} />
+              <span>Preview</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("code")}
+              className={`inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] font-medium transition ${
+                viewMode === "code"
+                  ? "bg-[var(--card)] text-[var(--foreground)] shadow-xs"
+                  : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              }`}
+            >
+              <Code2 size={11.5} />
+              <span>Code</span>
+            </button>
+          </div>
+
+          <div className="h-4 w-px bg-[var(--border)]" />
+
           <button
             type="button"
             onClick={() => setReloadNonce((n) => n + 1)}
             title="Reload preview"
             aria-label="Reload preview"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
           >
-            <RotateCw size={12} />
+            <RotateCw size={13} />
           </button>
           <button
             type="button"
             onClick={() => void handleCopyCode()}
             title="Copy source"
             aria-label="Copy source"
-            className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] px-2 text-[11px] font-medium text-[var(--muted-foreground)] transition hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+            className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
           >
             {copied ? (
-              <Check size={12} className="text-emerald-500" />
+              <Check size={12.5} className="text-emerald-500" />
             ) : (
-              <Copy size={12} />
+              <Copy size={12.5} />
             )}
-            <span>{copied ? "Copied" : "Copy"}</span>
+            <span className="hidden md:inline">{copied ? "Copied" : "Copy"}</span>
           </button>
           <button
             type="button"
             onClick={handleDownload}
             title="Download HTML"
             aria-label="Download HTML"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
           >
-            <Download size={12} />
+            <Download size={13} />
           </button>
           <button
             type="button"
             onClick={handleOpenTab}
             title="Open in new tab"
             aria-label="Open in new tab"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition hover:bg-[var(--accent)] hover:text-[var(--foreground)]"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
           >
-            <ExternalLink size={12} />
+            <ExternalLink size={13} />
           </button>
+          {onToggleFullscreen && (
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+            >
+              {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+            </button>
+          )}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              title="Close (Esc)"
+              aria-label="Close"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--muted-foreground)] transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+            >
+              <X size={14} strokeWidth={1.9} />
+            </button>
+          )}
         </div>
       </div>
 
       {/* Body */}
-      <div className="min-h-0 flex-1 overflow-hidden">
-        {viewMode === "preview" ? (
+      <div
+        className={`min-h-0 flex-1 overflow-hidden ${
+          isResizing ? "pointer-events-none select-none" : ""
+        }`}
+      >
+        {loading ? (
+          <div className="flex h-full items-center justify-center text-xs text-[var(--muted-foreground)]">
+            Loading HTML artifact...
+          </div>
+        ) : error ? (
+          <div className="flex h-full items-center justify-center p-6 text-center text-xs text-red-600 dark:text-red-400">
+            {error}
+          </div>
+        ) : viewMode === "preview" ? (
           <iframe
             key={`${reloadNonce}-${theme}`}
             title={source.filename || "Interactive HTML Artifact"}

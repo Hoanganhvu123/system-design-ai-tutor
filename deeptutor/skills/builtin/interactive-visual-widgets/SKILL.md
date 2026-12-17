@@ -26,17 +26,17 @@ Choose the archetype that best fits the learning goal (and optionally declare it
 ### 1. Anatomy 4-Tone 3D Isometric Rig (`widget:anatomy`)
 - **Best for**: Hardware, CPU caches (L1/L2/L3/RAM), networking, load balancers, rate limiters, storage engines, LLM Transformer inference, pipeline mechanisms.
 - **Built-in Engine (`window.DTIso` — ALREADY pre-injected into every widget iframe)**:
-  Do NOT write low-level isometric math by hand and do NOT call `read_skill("anatomy")`. Call `window.DTIso.createRig(svgEl, { fig, title, width: 820, height: 420 })` with:
+  Do NOT write low-level isometric math by hand and do NOT call `read_skill("anatomy")`. Call `window.DTIso.createRig(svgEl, { fig, title, width: 820, height: 410 })` with:
   - `.plate({ x, y, w, d, h: 14, label })` — machined baseplate with corner screws & ruler ticks.
-  - `.box({ x, y, z, w, d, h, tone, label, sublabel, highlight })` — 4-tone 3D solid (`tone`: `"neutral"|"accent"|"ok"|"warn"|"err"|"blue"|"dark"`).
-  - `.cylinder({ x, y, z, r, h, tone, label, sublabel, highlight })` — 3D isometric cylinder/bank/shard.
+  - `.box({ x, y, z, w, d, h, tone, label, sublabel, detail, highlight })` — Industrial CAD 4-tone 3D solid. Default inactive solids to `tone: "neutral"` (`highlight: false`); set `highlight: true` + `"accent"|"ok"|"warn"|"err"|"blue"` ONLY on the active hot-path module. Clicking any solid displays its `detail` in the bottom Inspector Dock.
+  - `.cylinder({ x, y, z, r, h, tone, label, sublabel, detail, highlight })` — 3D isometric cylinder/bank/shard (clickable for detail).
   - `.pipe([[x1,y1,z1], [x2,y2,z2], ...], { tone, color, dashed, animate: true, count: 3, speed: 1.5, label })` — 3D conduit with animated flowing packet dots.
-  - `.gauge({ x, y, z, r: 34, value, max, label, unit, warnAt, errAt })` — live 3D dial gauge with needle.
-  - `.render()` — auto-fits camera, sorts by painter's depth, and renders Light/Dark theme-aware SVG.
+  - `.gauge({ value, max, label, unit, warnAt, errAt })` — auto-rendered cleanly in the Telemetry Dock below the 3D SVG (never clutters the 3D floor).
+  - `.render()` — auto-fits camera, sorts by painter's depth, renders crisp Light/Dark SVG + Telemetry & Click-to-Inspect Dock.
 - **Minimal Example Pattern**:
   ```html
   <div style="font-family:system-ui;background:var(--dt-bg);color:var(--dt-fg);padding:12px">
-    <div id="controls" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"></div>
+    <div id="controls" style="display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin-bottom:10px"></div>
     <svg id="rig" style="width:100%;height:auto;display:block"></svg>
     <div id="readout" style="margin-top:8px;font:13px/1.5 ui-monospace,monospace"></div>
   </div>
@@ -45,11 +45,11 @@ Choose the archetype that best fits the learning goal (and optionally declare it
     function draw(mode) {
       const rig = window.DTIso.createRig(svg, { fig: "Fig 01", title: "CPU CACHE RIG" });
       rig.plate({ x: -20, y: -20, w: 420, d: 220, label: "MEMORY HIERARCHY" })
-         .box({ x: 10, y: 20, z: 0, w: 70, d: 70, h: 75, tone: "blue", label: "CPU Core", highlight: true })
-         .box({ x: 110, y: 25, z: 0, w: 55, d: 60, h: 55, tone: "ok", label: "L1 32KB", sublabel: "1 ns", highlight: mode === "l1" })
-         .cylinder({ x: 280, y: 120, z: 0, r: 36, h: 85, tone: "warn", label: "DDR5", sublabel: "100 ns", highlight: mode === "ram" })
+         .box({ x: 10, y: 20, z: 0, w: 70, d: 70, h: 75, tone: "neutral", label: "CPU Core", detail: "Pipeline execution core issuing load/store uops.", highlight: true })
+         .box({ x: 110, y: 25, z: 0, w: 55, d: 60, h: 55, tone: mode === "l1" ? "ok" : "neutral", label: "L1 32KB", sublabel: "1 ns", detail: "Private per-core L1d cache (64B line, ~4 cycles).", highlight: mode === "l1" })
+         .cylinder({ x: 280, y: 120, z: 0, r: 36, h: 85, tone: mode === "ram" ? "warn" : "neutral", label: "DDR5", sublabel: "100 ns", detail: "Main DRAM bank accessed on LLC miss (~100 ns).", highlight: mode === "ram" })
          .pipe([[80,55,40],[110,55,35],[280,120,45]], { tone: mode === "l1" ? "ok" : "err", animate: true, speed: mode === "l1" ? 0.9 : 2.8 })
-         .gauge({ x: 350, y: 40, z: 0, value: mode === "l1" ? 1 : 100, max: 120, unit: "ns", label: "Latency", warnAt: 15, errAt: 60 })
+         .gauge({ value: mode === "l1" ? 1 : 100, max: 120, unit: "ns", label: "Latency", warnAt: 15, errAt: 60 })
          .render();
     }
     draw("l1");

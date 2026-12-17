@@ -108,10 +108,16 @@ describe("Studio Interactive Widgets (7 archetypes) & theme bridge", () => {
     expect(sysDoc).toContain("@media (prefers-color-scheme:dark)");
     expect(lightDoc).toContain("window.sendPrompt");
     expect(lightDoc).toContain("window.DTIso");
+    // DTIso must be injected into <head> before inline <body> scripts execute
+    expect(lightDoc.indexOf("<script data-dt-iso-engine>")).toBeLessThan(
+      lightDoc.indexOf("<body>"),
+    );
 
     const isoMatch = lightDoc.match(/<script data-dt-iso-engine>([\s\S]*?)<\/script>/);
     expect(isoMatch).not.toBeNull();
-    // Ensure the injected 3D isometric engine is syntactically valid JS
+    // Ensure the injected 3D isometric engine is syntactically valid JS and includes Telemetry Dock + CAD cylinders
+    expect(isoMatch![1]).toContain("dt-iso-dock");
+    expect(isoMatch![1]).toContain("avgY");
     expect(() => new Function(isoMatch![1])).not.toThrow();
   });
 });
