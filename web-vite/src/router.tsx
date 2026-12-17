@@ -82,6 +82,7 @@ const PartnerGroupsNewPage = lazy(() => import("./app/(workspace)/partners/group
 const PartnerGroupDetailPage = lazy(() => import("./app/(workspace)/partners/groups/[groupId]/page"));
 const PartnerDetailPage = lazy(() => import("./app/(workspace)/partners/[partnerId]/page"));
 const AnatomyPage = lazy(() => import("./app/(workspace)/anatomy/page"));
+const PdfStudioPage = lazy(() => import("./app/(workspace)/pdf-studio/page"));
 const SystemDesignPage = lazy(() => import("./app/(workspace)/system-design/page"));
 const WhisperPage = lazy(() => import("./app/(workspace)/whisper/page"));
 
@@ -306,6 +307,7 @@ export function AppRouter() {
             <Route path="/partners/:partnerId" element={<PartnerDetailPage />} />
 
             <Route path="/anatomy" element={<AnatomyPage />} />
+            <Route path="/pdf-studio" element={<PdfStudioPage />} />
             <Route path="/system-design" element={<SystemDesignPage />} />
             <Route path="/whisper" element={<WhisperPage />} />
           </Route>

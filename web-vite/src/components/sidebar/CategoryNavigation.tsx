@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { m, useReducedMotion } from 'framer-motion'
-import { Plus, Search } from 'lucide-react'
+import { FileText, Plus, Search } from 'lucide-react'
 import {
   StudioAnatomyIcon,
   StudioCalendarIcon,
@@ -275,6 +275,7 @@ export function CategoryBody({
             {[
               { href: '/system-design', label: 'System Design Tutor', icon: StudioSystemDesignIcon, badge: 'Lab' },
               { href: '/anatomy', label: 'Anatomy Lab', icon: StudioAnatomyIcon, badge: '3D' },
+              { href: '/pdf-studio', label: 'PDF Studio (Luka-Loop)', icon: FileText, badge: 'PDF' },
               { href: '/calendar', label: 'Calendar', icon: StudioCalendarIcon },
               { href: '/kanban', label: 'Task Board', icon: StudioKanbanIcon },
               { href: '/co-writer', label: 'Co-Writer', icon: StudioNotebookIcon },

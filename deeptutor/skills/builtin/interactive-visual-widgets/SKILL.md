@@ -83,3 +83,9 @@ To prevent Mermaid parser failures across all themes and languages:
 2. **Never use Markdown formatting** (`**bold**`, `` `code` ``) or raw quotes `"` inside node labels; use plain text and `<br/>` for line breaks.
 3. **Always start with a valid header** (`flowchart LR`, `flowchart TD`, `sequenceDiagram`, `stateDiagram-v2`).
 4. **Keep diagrams sparse**: max 4–6 nodes per row, concise labels (`<= 6` words), no plain-number `$...$` LaTeX wrapping.
+
+## Publication Sheet & Luka-Loop Group-A Illustration Craft (when rendering `widget` papers/diagrams)
+
+- **Typography**: Use `'Inter', system-ui, sans-serif` with `font-variant-numeric: tabular-nums` inside comparison tables and metric badges so Vietnamese diacritics stay crisp inside narrow columns.
+- **Zero Clipping**: Never set fixed heights with `overflow: hidden` on paper/callout containers (`height: auto`), since Vietnamese prose expands ~15–25% relative to English.
+- **Editorial Callouts & Vector Flows**: For conceptual flows (Token Bucket, Cache-Aside, Prefill vs. Decode, Raft log replication), prefer pure HTML/CSS grid cards + inline `<svg>` nodes/paths with rounded pill badges on connectors (`border-radius: 999px`) rather than unstyled ASCII boxes.
