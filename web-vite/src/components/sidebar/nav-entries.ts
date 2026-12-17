@@ -1,7 +1,6 @@
 import { LEARNING_HUB } from '@/lib/learning-routes'
 import {
   Bot,
-  FileText,
   GraduationCap,
   HeartHandshake,
   LayoutGrid,
@@ -78,13 +77,6 @@ export const PRIMARY_NAV: NavEntry[] = [
     label: 'Anatomy Lab',
     icon: StudioAnatomyIcon,
     tooltipKey: 'Interactive Isometric Engineering Models',
-    surfaces: ['chat', 'reading', 'books'],
-  },
-  {
-    href: '/pdf-studio',
-    label: 'PDF Studio (Luka-Loop)',
-    icon: FileText,
-    tooltipKey: 'Dịch PDF Anh-Việt giữ nguyên bố cục & tách hình minh họa',
     surfaces: ['chat', 'reading', 'books'],
   },
   { href: '/space', label: 'Learning Space', icon: LayoutGrid, tooltipKey: 'Space tooltip' },

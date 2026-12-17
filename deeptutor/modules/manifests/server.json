@@ -361,17 +361,6 @@
       },
       "auth": "learning",
       "order": 845
-    },
-    {
-      "reference": "deeptutor.api.routers.luka_pdf:router",
-      "options": {
-        "prefix": "/api/luka-pdf",
-        "tags": [
-          "luka-pdf"
-        ]
-      },
-      "auth": "learning",
-      "order": 846
     }
   ],
   "commands": [],

@@ -46,14 +46,6 @@
       <p><em>Matte charcoal workspace with grouped conversation history, workspace/library/folder shelves, and seamless light/dark mode toggle.</em></p>
     </td>
   </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <strong>PDF Studio · Luka-Loop (<code>kiencang/skill-luka-loop</code> v1.0.40) — Layout-Preserving EN→VI PDF Translation &amp; Figure Extraction</strong>
-      <br/><br/>
-      <img src="public/pdf-studio-luka-loop.png" alt="PDF Studio Luka-Loop Side-by-Side Original English PDF vs Layout-Preserving Vietnamese HTML with Auto-QA" width="100%"/>
-      <p><em>PyMuPDF raster + vector figure extraction, layout-preserving Vietnamese HTML generation via LLM, side-by-side original vs. translation preview, and built-in Luka-Loop Auto-QA verification.</em></p>
-    </td>
-  </tr>
 </table>
 
 ---
@@ -112,12 +104,6 @@ flowchart TB
   1. **LLM Core & Transformer Inference** (`llm-transformer-rig.html`): Tokenize + RoPE, Prefill QKV matmul, Decode + KV Cache hit, SwiGLU FFN + Residual, and 128K Context KV Pressure.
   2. **Network Edge Switchboard** (`network-switchboard.html`): L4/L7 Load Balancing, Anycast DNS, TLS termination, and Circuit Breakers.
   3. **CPU & Memory Rig** (`cpu-memory-rig.html`): L1/L2/L3 cache hierarchy, RAM bandwidth, NUMA locality, and NVMe I/O queues.
-
-### 4. PDF Studio · Luka-Loop (`/pdf-studio`)
-- Integrates [`kiencang/skill-luka-loop`](https://github.com/kiencang/skill-luka-loop) (`v1.0.40`) for publication-grade English → Vietnamese PDF translation:
-  - **PyMuPDF Figure & Vector Extractor** (`extract_pdf_assets.py`): extracts raster illustrations, vector diagrams, page previews, and bounding-box metadata.
-  - **Layout-Preserving HTML Compiler & Auto-QA** (`pack_html.py`): embeds verified Base64 images, enforces 18px Inter publication typography, preserves academic tables and MathJax equations, and verifies zero broken anchors.
-  - **Side-by-Side Workspace**: compare original PDF pages next to the live Vietnamese translation, inspect extracted figures, download standalone `.html`, or print cleanly to PDF.
 
 ---
 

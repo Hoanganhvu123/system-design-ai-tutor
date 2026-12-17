@@ -1,5 +1,5 @@
 {
-  "fingerprint": "e78ed4f26b3b59c7547e84db3fa5c378b79e7899ef79851e823a57b7128545c4",
+  "fingerprint": "4d69b350422284c9483cd5c238e449f0de51bfe3ff8756898f40341560544874",
   "routers": {
     "deeptutor.api.routers.auth:router": [
       {
@@ -6219,56 +6219,6 @@
         "kind": "http",
         "methods": [
           "PUT"
-        ]
-      }
-    ],
-    "deeptutor.api.routers.luka_pdf:router": [
-      {
-        "path": "/demos",
-        "name": "get_luka_demos_and_jobs",
-        "kind": "http",
-        "methods": [
-          "GET"
-        ]
-      },
-      {
-        "path": "/extract",
-        "name": "extract_pdf_figures",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/translate",
-        "name": "translate_pdf_document",
-        "kind": "http",
-        "methods": [
-          "POST"
-        ]
-      },
-      {
-        "path": "/jobs/{job_id}",
-        "name": "get_luka_job",
-        "kind": "http",
-        "methods": [
-          "GET"
-        ]
-      },
-      {
-        "path": "/jobs/{job_id}/output.html",
-        "name": "get_luka_job_output_html",
-        "kind": "http",
-        "methods": [
-          "GET"
-        ]
-      },
-      {
-        "path": "/jobs/{job_id}/file/{subpath:path}",
-        "name": "get_luka_job_asset",
-        "kind": "http",
-        "methods": [
-          "GET"
         ]
       }
     ],
